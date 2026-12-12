@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+psycopg[binary]
+pandas
+scikit-learn
+python-multipart
+numpy

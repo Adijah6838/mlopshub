@@ -1,0 +1,40 @@
+name: mlopshub
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mluser
+      POSTGRES_PASSWORD: mlpass
+      POSTGRES_DB: mldb
+    ports:
+      - "5455:5432"
+    volumes:
+      - ml-data:/var/lib/postgresql/data
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mluser -d mldb"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      - DATABASE_URL=postgresql://mluser:mlpass@db:5432/mldb
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8014:8014"
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5190:5190"
+    depends_on:
+      - backend
+
+volumes:
+  ml-data:
